@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  scroll-behavior: smooth;
+}
+
+.bg-dot-pattern {
+  background-image: radial-gradient(
+    rgba(120, 113, 108, 0.22) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+.dark .bg-dot-pattern {
+  background-image: radial-gradient(
+    rgba(214, 211, 209, 0.12) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
