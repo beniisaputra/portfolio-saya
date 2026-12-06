@@ -4,7 +4,7 @@ export const profileData = {
   tagline:
     "Membangun aplikasi web modern, sistem kasir (POS), dan toko online yang cepat, responsif, dan siap pakai untuk bisnis.",
   location: "Cibeureum, Kota Tasikmalaya, Jawa Barat",
-  email: "beniisaputra7@gmail.com.com",
+  email: "beniisaputra7@gmail.com",
   github: "https://github.com/beniisaputra",
   whatsapp: "6285318810005",
   avatar: "/assets/profil.jpg",
@@ -15,20 +15,24 @@ export const profileData = {
   socials: [
     {
       name: "GitHub",
-      url: "https://github.com/username-kamu",
-      handle: "@username-kamu",
+      url: "https://github.com/beniisaputra",
+      handle: "@beniisaputra",
     },
     {
       name: "LinkedIn",
-      url: "https://linkedin.com/in/username-kamu",
+      url: "https://linkedin.com/in/beniisaputra",
       handle: "Beni Saputra",
     },
     {
       name: "Instagram",
-      url: "https://instagram.com/username-kamu",
-      handle: "@username-kamu",
+      url: "https://instagram.com/beniisaputra",
+      handle: "@beniisaputra",
     },
-    { name: "Upwork", url: "https://www.upwork.com", handle: "Hire on Upwork" },
+    {
+      name: "Upwork",
+      url: "https://www.upwork.com",
+      handle: "Hire on Upwork",
+    },
   ],
 };
 
@@ -50,6 +54,22 @@ export const skills = [
 export const projects = [
   {
     id: 1,
+    title: "ATELIER NUSA — Fashion Store & Admin Studio",
+    category: "Full-Stack Web",
+    image: "/assets/4.png",
+    description:
+      "Platform toko fashion e-commerce dengan katalog interaktif, keranjang belanja, validasi stok otomatis di MySQL, serta Admin Studio untuk kelola produk, pesanan, label pengiriman, dan laporan CSV.",
+    highlights: [
+      "Pengurangan stok otomatis di MySQL dan proteksi integritas checkout",
+      "Admin Studio dengan quick-stock, cetak label pengiriman siap print, dan ekspor CSV",
+      "Pengaturan identitas toko, banner promo, dan nomor WhatsApp dinamis",
+    ],
+    tech: ["React", "Tailwind CSS", "Node.js", "Express", "MySQL"],
+    demoUrl: "#",
+    repoUrl: "https://github.com/beniisaputra/atelier-nusa-fashion",
+  },
+  {
+    id: 2,
     title: "Katalog Produk & Order WhatsApp",
     category: "Frontend Web",
     image: "/assets/1.png",
@@ -66,7 +86,7 @@ export const projects = [
     repoUrl: "https://github.com/beniisaputra/katalog-produk-react",
   },
   {
-    id: 2,
+    id: 3,
     title: "Sistem Kasir & POS Mobile",
     category: "Mobile App",
     image: "/assets/2.png",
@@ -79,22 +99,6 @@ export const projects = [
     ],
     tech: ["Flutter", "Dart", "Android Studio"],
     demoUrl: "#",
-    repoUrl: "https://github.com/username-kamu",
-  },
-  {
-    id: 3,
-    title: "Platform Undangan Digital & Cetak",
-    category: "Full-Stack Web",
-    image: "/assets/4.png",
-    description:
-      "Website pemesanan undangan pernikahan digital dan cetak lengkap dengan galeri katalog, manajemen pesanan admin, dan unggah aset langsung.",
-    highlights: [
-      "Dashboard admin CRUD katalog dengan upload gambar lokal (Multer)",
-      "Database relasional MySQL untuk manajemen pesanan & klien",
-      "Tampilan responsif untuk undangan digital maupun cetak",
-    ],
-    tech: ["Node.js", "Express", "EJS", "MySQL"],
-    demoUrl: "#",
-    repoUrl: "https://github.com/username-kamu",
+    repoUrl: "https://github.com/beniisaputra",
   },
 ];

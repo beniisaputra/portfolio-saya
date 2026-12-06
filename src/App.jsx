@@ -49,6 +49,7 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [roleIndex, setRoleIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
   // State Mode Gelap / Terang
   const [isDark, setIsDark] = useState(() => {
@@ -87,14 +88,20 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  const nomorWA = import.meta.env.VITE_WA_ADMIN || profileData.whatsapp;
+  const cleanNomorWA = String(
+    import.meta.env.VITE_WA_ADMIN || profileData.whatsapp || "",
+  ).replace(/\D/g, "");
 
   const filteredProjects =
     selectedFilter === "Semua"
       ? projects
       : projects.filter((item) => item.category === selectedFilter);
 
-  const sanitizeText = (text) => text.replace(/[*_~`]/g, "").trim();
+  const sanitizeText = (text) =>
+    String(text || "")
+      .replace(/[*_~`]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(profileData.email);
@@ -115,11 +122,15 @@ export default function App() {
       setFormError("Tuliskan pesan atau detail kebutuhan proyekmu.");
       return;
     }
+    if (!cleanNomorWA) {
+      setFormError("Nomor WhatsApp belum dikonfigurasi.");
+      return;
+    }
 
     setFormError("");
     const textWA = `Halo ${profileData.name}, saya *${cleanName}*.\n\n${cleanMsg}`;
     window.open(
-      `https://wa.me/${nomorWA}?text=${encodeURIComponent(textWA)}`,
+      `https://wa.me/${cleanNomorWA}?text=${encodeURIComponent(textWA)}`,
       "_blank",
       "noopener,noreferrer",
     );
@@ -150,7 +161,10 @@ export default function App() {
             </a>
 
             {/* Navigasi Tablet & Desktop */}
-            <nav className="hidden md:flex items-center gap-7 text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400">
+            <nav
+              aria-label="Navigasi Utama"
+              className="hidden md:flex items-center gap-7 text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400"
+            >
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
@@ -212,6 +226,7 @@ export default function App() {
                 type="button"
                 onClick={() => setIsMobileMenuOpen((prev) => !prev)}
                 aria-label="Toggle Menu Navigasi"
+                aria-expanded={isMobileMenuOpen}
                 className="md:hidden w-8 h-8 flex items-center justify-center rounded-full border border-stone-200 dark:border-stone-700 bg-[#FAF7F2] dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:bg-stone-200/70 dark:hover:bg-stone-700 transition-colors cursor-pointer"
               >
                 {isMobileMenuOpen ? (
@@ -227,6 +242,7 @@ export default function App() {
           <AnimatePresence>
             {isMobileMenuOpen && (
               <motion.nav
+                aria-label="Navigasi Mobile"
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
@@ -253,7 +269,6 @@ export default function App() {
         <main>
           {/* HERO SECTION DENGAN LATAR DOT-MATRIX */}
           <section className="relative bg-dot-pattern">
-            {/* Gradasi halus pemudar tepi dot-pattern */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-[#FAF7F2] dark:from-[#191716] to-transparent" />
 
             <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24 relative z-10">
@@ -345,7 +360,7 @@ export default function App() {
                   </motion.div>
                 </div>
 
-                {/* Kartu Foto Profil Besar */}
+                {/* Kartu Foto Profil Besar dengan Fallback Inisial Bersih */}
                 <motion.div
                   initial={{ opacity: 0, scale: 0.92 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -354,17 +369,18 @@ export default function App() {
                 >
                   <div className="w-44 h-52 sm:w-56 sm:h-64 lg:w-72 lg:h-80 rounded-3xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-[#FFFDF9] dark:bg-stone-900 p-2 sm:p-2.5 shadow-md">
                     <div className="w-full h-full rounded-2xl overflow-hidden bg-stone-200/70 dark:bg-stone-800 flex items-center justify-center relative">
-                      <img
-                        src={profileData.avatar}
-                        alt={profileData.name}
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                        className="w-full h-full object-cover object-top"
-                      />
-                      <span className="text-3xl sm:text-5xl font-black text-stone-400 dark:text-stone-600 select-none">
-                        BS
-                      </span>
+                      {!avatarError && profileData.avatar ? (
+                        <img
+                          src={profileData.avatar}
+                          alt={profileData.name}
+                          onError={() => setAvatarError(true)}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      ) : (
+                        <span className="text-3xl sm:text-5xl font-black text-stone-400 dark:text-stone-600 select-none">
+                          BS
+                        </span>
+                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -388,12 +404,19 @@ export default function App() {
               </div>
 
               {/* Filter Pill */}
-              <div className="flex items-center gap-1.5 bg-[#FFFDF9] dark:bg-stone-900 p-1.5 rounded-full border border-stone-200 dark:border-stone-800 overflow-x-auto max-w-full">
+              <div
+                role="tablist"
+                aria-label="Filter Kategori Proyek"
+                className="flex items-center gap-1.5 bg-[#FFFDF9] dark:bg-stone-900 p-1.5 rounded-full border border-stone-200 dark:border-stone-800 overflow-x-auto max-w-full"
+              >
                 {CATEGORIES.map((cat) => {
                   const isActive = selectedFilter === cat;
                   return (
                     <button
                       key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
                       onClick={() => setSelectedFilter(cat)}
                       className={`relative px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                         isActive
@@ -573,6 +596,8 @@ export default function App() {
               {/* Kartu Expertise List */}
               <div
                 id="keahlian"
+                role="region"
+                aria-label="Keahlian Teknis"
                 className="lg:col-span-7 space-y-3.5 sm:space-y-4 scroll-mt-24"
               >
                 {skills.map((group, idx) => (
@@ -612,7 +637,6 @@ export default function App() {
           </section>
         </main>
 
-        {/* FOOTER WARM ESPRESSO DENGAN TOMBOL COPY EMAIL INSTAN */}
         {/* FOOTER WARM ESPRESSO LENGKAP DENGAN SOSIAL MEDIA & QUICK LINKS */}
         <footer
           id="kontak"
@@ -650,6 +674,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleCopyEmail}
+                      aria-label="Salin alamat email"
                       className="inline-flex items-center gap-1.5 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold px-3.5 py-2.5 rounded-full transition-colors cursor-pointer"
                     >
                       {copiedEmail ? (
@@ -691,10 +716,14 @@ export default function App() {
                   className="bg-stone-900/90 border border-stone-800 rounded-2xl sm:rounded-3xl p-5 sm:p-8 space-y-4"
                 >
                   <div>
-                    <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5 sm:mb-2">
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5 sm:mb-2"
+                    >
                       Nama Lengkap
                     </label>
                     <input
+                      id="contact-name"
                       type="text"
                       maxLength={50}
                       value={senderName}
@@ -709,7 +738,10 @@ export default function App() {
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                      <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-400">
+                      <label
+                        htmlFor="contact-message"
+                        className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-400"
+                      >
                         Detail Pesan
                       </label>
                       <span className="text-[11px] text-stone-500">
@@ -717,6 +749,7 @@ export default function App() {
                       </span>
                     </div>
                     <textarea
+                      id="contact-message"
                       rows="3"
                       maxLength={300}
                       value={senderMessage}
@@ -730,7 +763,10 @@ export default function App() {
                   </div>
 
                   {formError && (
-                    <p className="text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/20 px-3.5 py-2.5 rounded-xl">
+                    <p
+                      role="alert"
+                      className="text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/20 px-3.5 py-2.5 rounded-xl"
+                    >
                       {formError}
                     </p>
                   )}
